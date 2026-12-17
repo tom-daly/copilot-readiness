@@ -2,11 +2,11 @@
 
 **See what Microsoft 365 Copilot could show people before you turn it on.**
 
-Copilot shows people anything they already have access to. If a salary spreadsheet is shared with the whole company, anyone can get it just by asking. Copilot Readiness scans your SharePoint sites and OneDrives, finds what's shared too widely, and tells you what to fix first.
+Copilot works with whatever each person already has access to. If a salary spreadsheet has been shared too widely, Copilot could show it to people who were never meant to see it. Copilot Readiness scans your SharePoint sites and OneDrives, finds what's shared too widely, and tells you what to fix first.
 
 There's nothing to build. You download it, double-click it, and it shows you each step on screen.
 
-[![Watch the video: how Copilot Readiness works and what it checks for, 2 minutes 41 seconds](docs/video/copilot-readiness-cover.jpg)](https://thomasdaly.net/projects/copilot-readiness/#video)
+[![Watch the video: how Copilot Readiness works and what it checks for, 2 minutes 42 seconds](docs/video/copilot-readiness-cover.jpg)](https://thomasdaly.net/projects/copilot-readiness/#video)
 
 ![The report: scores out of 100, and the issues found in each area](docs/pictures/07-report.png)
 

@@ -92,6 +92,10 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 
 # PnP's "newer version available" notice means nothing to the person running a scan.
 $env:PNPPOWERSHELL_UPDATECHECK = 'Off'
+# PnP sends its makers usage statistics unless told not to. Nothing from a scan goes anywhere but Microsoft 365.
+# Set before PnP loads, and passed on to the scan and the fixes, which run as their own processes.
+$env:PNPPOWERSHELL_DISABLETELEMETRY = 'true'
+$env:PNP_DISABLETELEMETRY = 'true'
 
 Import-Module (Join-Path $PSScriptRoot 'CopilotReadiness\CopilotReadiness.psm1') -Force
 # Before settings are read, which needs this version. The check above is for versions too old to load the module.

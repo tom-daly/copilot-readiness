@@ -5,189 +5,197 @@ WEBVTT
 Microsoft 365 Copilot can show people
 
 2
-00:00:04.420 --> 00:00:06.790
+00:00:04.420 --> 00:00:06.825
 anything they already have access to.
 
 3
-00:00:06.881 --> 00:00:09.914
-So if a salary spreadsheet is shared with the whole company,
+00:00:06.916 --> 00:00:09.740
+So if everyone in the company has been given access to a
 
 4
-00:00:09.934 --> 00:00:12.978
-anyone can find it, just by asking.
+00:00:09.760 --> 00:00:14.975
+salary spreadsheet, anyone can find it, just by asking.
 
 5
-00:00:13.328 --> 00:00:17.811
+00:00:15.325 --> 00:00:19.669
 Copilot Readiness finds problems like that before you turn Copilot on.
 
 6
-00:00:17.902 --> 00:00:20.634
-It scans your SharePoint sites and OneDrives,
+00:00:19.760 --> 00:00:23.512
+It scans your SharePoint sites, and OneDrives if you choose.
 
 7
-00:00:20.654 --> 00:00:24.963
-shows you what's shared too widely, and tells you what to fix first.
+00:00:23.603 --> 00:00:28.121
+It shows you what's shared too widely, and tells you what to fix first.
 
 8
-00:00:25.413 --> 00:00:26.705
+00:00:28.571 --> 00:00:29.863
 Here's how it works.
 
 9
-00:00:26.725 --> 00:00:29.362
+00:00:29.883 --> 00:00:32.520
 It runs on your own Windows PC.
 
 10
-00:00:29.395 --> 00:00:32.115
+00:00:32.553 --> 00:00:35.273
 Double-click Start, type your tenant name,
 
 11
-00:00:32.135 --> 00:00:35.144
+00:00:35.293 --> 00:00:38.302
 and a Global Administrator approves its access.
 
 12
-00:00:35.177 --> 00:00:37.930
+00:00:38.335 --> 00:00:41.088
 You only set that up once.
 
 13
-00:00:38.180 --> 00:00:41.769
+00:00:41.338 --> 00:00:44.567
 Next, choose what to scan, and how deep to go.
 
 14
-00:00:41.930 --> 00:00:45.984
-Quick checks who each site, library and list is shared with.
+00:00:44.821 --> 00:00:48.725
+Quick checks who each site, library and list is shared with,
 
 15
-00:00:46.330 --> 00:00:48.237
-Standard also finds the files and
+00:00:48.745 --> 00:00:50.999
+and finds files shared by link.
 
 16
-00:00:48.257 --> 00:00:50.639
-folders that have their own permissions.
+00:00:51.253 --> 00:00:53.973
+Standard also counts files with no label,
 
 17
-00:00:50.986 --> 00:00:54.692
-And Deep checks exactly who can open each of those.
+00:00:53.993 --> 00:00:56.862
+and lists everything that has its own permissions.
 
 18
-00:00:54.941 --> 00:00:57.590
-Press Start scan, and get on with your day.
+00:00:56.953 --> 00:01:00.206
+And Deep checks exactly who can open each of those.
 
 19
-00:00:57.681 --> 00:01:00.678
-You can close the window, and the scan keeps going.
+00:01:00.297 --> 00:01:03.514
+The report tells you what each scan didn't check.
 
 20
-00:01:00.769 --> 00:01:04.486
-If it's interrupted, you can pick up where it left off.
+00:01:03.765 --> 00:01:06.414
+Press Start scan, and get on with your day.
 
 21
-00:01:04.836 --> 00:01:06.418
-So, what does it look for?
+00:01:06.505 --> 00:01:09.502
+You can close the window, and the scan keeps going.
 
 22
-00:01:06.438 --> 00:01:07.740
-Four things.
+00:01:09.593 --> 00:01:13.310
+If it's interrupted, you can pick up where it left off.
 
 23
-00:01:07.790 --> 00:01:09.464
-First, oversharing.
+00:01:13.660 --> 00:01:15.242
+So, what does it look for?
 
 24
-00:01:09.555 --> 00:01:11.671
-That's content open to everyone,
+00:01:15.262 --> 00:01:16.564
+Four things.
 
 25
-00:01:11.691 --> 00:01:15.560
-links that work for anyone with no sign-in, company-wide links,
+00:01:16.614 --> 00:01:18.288
+First, oversharing.
 
 26
-00:01:15.580 --> 00:01:19.750
-public teams, and too many people with full control.
+00:01:18.379 --> 00:01:20.495
+That's content open to everyone,
 
 27
-00:01:21.100 --> 00:01:23.191
-Second, external guests.
+00:01:20.515 --> 00:01:24.384
+links that work for anyone with no sign-in, company-wide links,
 
 28
-00:01:23.283 --> 00:01:26.432
-These are people from outside your organization who can get
+00:01:24.404 --> 00:01:28.574
+public teams, and too many people with full control.
 
 29
-00:01:26.452 --> 00:01:30.831
-into your sites, and whether they can edit, or only read.
+00:01:29.924 --> 00:01:32.015
+Second, external guests.
 
 30
-00:01:31.481 --> 00:01:33.596
-Third, sensitivity labels.
+00:01:32.107 --> 00:01:35.256
+These are people from outside your organization who can get
 
 31
-00:01:33.687 --> 00:01:36.012
-It finds sites and files with no label to
+00:01:35.276 --> 00:01:39.655
+into your sites, and whether they can edit, or only read.
 
 32
-00:01:36.032 --> 00:01:38.704
-say how carefully they should be handled.
+00:01:40.305 --> 00:01:42.420
+Third, sensitivity labels.
 
 33
-00:01:38.854 --> 00:01:41.886
-And fourth, stale or ownerless sites.
+00:01:42.511 --> 00:01:44.836
+It finds sites and files with no label to
 
 34
-00:01:42.233 --> 00:01:45.161
-Sites with no owner, sites with only one,
+00:01:44.856 --> 00:01:47.528
+say how carefully they should be handled.
 
 35
-00:01:45.181 --> 00:01:49.560
-and sites where nothing has changed in a hundred and eighty days.
+00:01:47.678 --> 00:01:50.710
+And fourth, stale or ownerless sites.
 
 36
-00:01:49.911 --> 00:01:52.804
-When the scan finishes, your report opens.
+00:01:51.057 --> 00:01:53.985
+Sites with no owner, sites with only one,
 
 37
-00:01:52.964 --> 00:01:57.192
-You get a score out of one hundred, and every issue, worst first.
+00:01:54.005 --> 00:01:58.384
+and sites where nothing has changed in a hundred and eighty days.
 
 38
-00:01:57.446 --> 00:02:00.212
-Each one says what's wrong, what to do about it,
+00:01:58.734 --> 00:02:01.627
+When the scan finishes, your report opens.
 
 39
-00:02:00.232 --> 00:02:03.357
-and links straight to the place to fix it.
+00:02:01.787 --> 00:02:06.015
+You get a score out of one hundred, and every issue, worst first.
 
 40
-00:02:03.607 --> 00:02:05.828
-It also reviews your sharing settings,
+00:02:06.269 --> 00:02:09.035
+Each one says what's wrong, what to do about it,
 
 41
-00:02:05.848 --> 00:02:10.226
-and shows what each one is now, next to what we recommend.
+00:02:09.055 --> 00:02:12.180
+and links straight to the place to fix it.
 
 42
-00:02:10.476 --> 00:02:12.267
-And when you're ready to clean up,
+00:02:12.430 --> 00:02:14.651
+It also reviews your sharing settings,
 
 43
-00:02:12.287 --> 00:02:14.808
-it can remove the sharing links you choose.
+00:02:14.671 --> 00:02:19.049
+and shows what each one is now, next to what we recommend.
 
 44
-00:02:14.899 --> 00:02:20.021
-You always see a preview first, and nothing changes until you say yes.
+00:02:19.300 --> 00:02:21.091
+And when you're ready to clean up,
 
 45
-00:02:20.271 --> 00:02:22.479
-The scan itself only reads.
+00:02:21.111 --> 00:02:23.632
+it can remove the sharing links you choose.
 
 46
-00:02:22.570 --> 00:02:26.798
-It never changes anything, and your results stay on your PC.
+00:02:23.723 --> 00:02:28.845
+You always see a preview first, and nothing changes until you say yes.
 
 47
-00:02:27.148 --> 00:02:28.753
-Copilot Readiness.
+00:02:29.095 --> 00:02:31.303
+The scan itself only reads.
 
 48
-00:02:28.773 --> 00:02:32.024
+00:02:31.394 --> 00:02:35.622
+It never changes anything, and your results stay on your PC.
+
+49
+00:02:35.971 --> 00:02:37.576
+Copilot Readiness.
+
+50
+00:02:37.596 --> 00:02:40.847
 See what Copilot could show people, before you turn it on.

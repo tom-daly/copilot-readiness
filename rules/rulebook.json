@@ -1,6 +1,6 @@
 {
   "about": "The Copilot Readiness rule book: every rule's check and severity, how scores are worked out, the thresholds the rules use, and the sites set aside on purpose (setAside: matched by the root web's WebTemplate, recorded as Skipped with the reason, no findings, no score). The scan reads this file, so change a rule here, not in the scan.",
-  "version": 4,
+  "version": 5,
 
   "checks": [
     {
@@ -69,7 +69,7 @@
       "appliesTo": ["SharePoint", "OneDrive"],
       "severity": "High",
       "groupBy": "rule",
-      "raisedWhen": "An \"Anyone with the link\" sharing link exists (one finding per site, listing every place with one)"
+      "raisedWhen": "An \"Anyone with the link\" sharing link exists (one finding per site, listing every place with one). Every scan level finds links on files and folders; links on single list items take a Deep scan"
     },
     {
       "id": "OrgWideLink",
@@ -79,7 +79,7 @@
       "appliesTo": ["SharePoint", "OneDrive"],
       "severity": "Medium",
       "groupBy": "rule",
-      "raisedWhen": "A \"People in your organization\" sharing link exists (one finding per site, listing every place with one)"
+      "raisedWhen": "A \"People in your organization\" sharing link exists (one finding per site, listing every place with one). Every scan level finds links on files and folders; links on single list items take a Deep scan"
     },
     {
       "id": "BroadFullControl",

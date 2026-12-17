@@ -23,11 +23,11 @@ The line at the bottom says roughly how long it will take.
 
 | Level | What it checks | How long |
 |---|---|---|
-| **Quick** | Who each site, subsite, library and list is shared with, public teams, guests, missing site labels, and sites with no owner or no recent use | A few seconds per site |
+| **Quick** | Who each site, subsite, library and list is shared with, files and folders shared by link, public teams, guests, missing site labels, and sites with no owner or no recent use | A few seconds per site, longer where many files are shared by link |
 | **Standard** | Quick, plus a list of every file, folder and list item with its own permissions, and a count of files with no sensitivity label | Up to a minute per site with many files |
-| **Deep** | Standard, plus who has access to each of those files, folders and list items, and which of them have "Anyone" links, company-wide links or guests | Hours on a large tenant |
+| **Deep** | Standard, plus who has access to each of those files, folders and list items, including any shared directly with "Everyone" or a guest | Hours on a large tenant |
 
-Start with Quick across every site, then run Deep on the sites that worry you.
+Start with Quick across every site, then run Deep on the sites that worry you. A Quick or Standard report says at the top what it didn't check.
 
 **OneDrive** is checked differently, whatever the level: each person's shared files are checked one by one for "Everyone" access, "Anyone" links, company-wide links and guests. Owners, labels and activity aren't judged there. The report lists the names of those shared files, so check your organization is happy with that before scanning OneDrive.
 

@@ -369,6 +369,7 @@ details.places td { padding:3px 8px 3px 0; }
     <div>$(if ($spTotal) { "<b>$done</b> of $spTotal SharePoint sites checked" })$(if ($spTotal -and $odTotal) { ' &middot; ' })$(if ($odTotal) { "<b>$(@($odSites | Where-Object status -EQ 'Done').Count)</b> of $odTotal OneDrives checked" })$(if ($failed.Count) { ", <a href='#failed'><b>$($failed.Count)</b> could not be read</a>" })$(if ($skipped.Count) { ", <a href='#skipped'><b>$($skipped.Count)</b> left out</a>" })</div>
     <div><b>$($Scan.findingsTotal)</b> findings</div>
     <div class='muted'>Higher is more ready. Each site starts at $($book.score.start) and loses $($book.score.penalty.High) per High, $($book.score.penalty.Medium) per Medium and $($book.score.penalty.Low) per Low finding. $(if ($spTotal) { 'The SharePoint score is the average of the sites.' })$(if ($odTotal) { ' Each OneDrive is scored the same way, and the OneDrive score is the average of the OneDrives, kept apart from the SharePoint score.' })</div>
+    $(if ($spTotal -and $Scan.level -ne 'Deep') { "<div class='muted' id='not-checked'><b>What this scan didn't check:</b> $(if ($Scan.level -eq 'Quick') { 'files with no sensitivity label (a Standard scan counts them), and ' })SharePoint files shared directly with a person or with &quot;Everyone&quot; instead of by a link, and links on single list items (a Deep scan finds both).</div>" })
     <div class='files'>
       <a href='findings.csv' download>Every finding (findings.csv)</a>
       <a href='sites.csv' download>Every site (sites.csv)</a>

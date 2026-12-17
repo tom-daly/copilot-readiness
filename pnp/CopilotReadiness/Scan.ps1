@@ -113,7 +113,7 @@ function Get-CrScanLevels {
             Id          = 'Quick'
             Name        = 'Quick'
             Summary     = 'Sites, libraries and lists'
-            Description = 'Who each site, subsite, library and list is shared with, public teams, guests, missing site labels, and sites with no owner or no recent use. Does not open individual files.'
+            Description = 'Who each site, subsite, library and list is shared with, files shared by link, public teams, guests, missing site labels, and sites with no owner or no recent use.'
             PerSite     = 'a few seconds per site'
         },
         [pscustomobject]@{
@@ -127,7 +127,7 @@ function Get-CrScanLevels {
             Id          = 'Deep'
             Name        = 'Deep'
             Summary     = 'Checks every file'
-            Description = 'Everything in Standard, plus who has access to each of those files, folders and list items, and which of them have "Anyone" links, company-wide links or guests.'
+            Description = 'Everything in Standard, plus who has access to each of those files, folders and list items, including any shared directly with "Everyone" or a guest.'
             PerSite     = 'hours on a large tenant'
         }
     )
@@ -695,6 +695,70 @@ function Invoke-CrLibraryScan {
     [pscustomobject]@{ Findings = $findings.ToArray(); UniqueItems = $unique; UniqueList = $uniqueList.ToArray(); Walked = $walked }
 }
 
+function Invoke-CrLinkScan {
+    <#
+      Files and folders shared by link, without walking every file. SharePoint keeps a hidden
+      group for each sharing link, named SharingLinks.<the item's id>.<kind>.<the link's id>,
+      so one request lists a whole site's links. Each item with an "Anyone" or company-wide
+      link, or a "specific people" link with a guest on it, is then read once, because a
+      group can outlive its file. Only libraries in Libraries count, the same ones a Deep
+      scan walks. Links on single list items aren't found here; a Deep scan finds those.
+    #>
+    param([Parameter(Mandatory)] $Site, [object[]] $Libraries = @(), [Parameter(Mandatory)] [DateTimeOffset] $Now)
+
+    Set-CrStep 'Finding files shared by link'
+    $url = $Site.url
+    $list = "$url/_api/web/sitegroups?`$filter=startswith(Title,'SharingLinks.')&`$select=Id,Title,LoginName"
+    try { $groups = Get-CrAll "$list,Users/LoginName,Users/Title,Users/PrincipalType&`$expand=Users" }
+    catch {
+        # Too much to send at once on a site with very many links: ask for the members group by group below.
+        if ((Get-CrStatus $_) -notin 400, 500, 504) { throw }
+        $groups = Get-CrAll $list
+    }
+
+    $linkGroups = @{}
+    $items = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($g in $groups) {
+        $kind = Get-CrPrincipalKind "$($g.LoginName)" "$($g.Title)" 8
+        if ($kind -eq 'SpecificPeopleLink') {
+            $members = if ($g.PSObject.Properties['Users']) {
+                $guests = @($g.Users | Where-Object { $_ -and (Get-CrPrincipalKind "$($_.LoginName)" "$($_.Title)" ([int]$_.PrincipalType)) -eq 'Guest' } |
+                        ForEach-Object { [pscustomobject]@{ login = "$($_.LoginName)"; name = "$($_.Title)" } })
+                [pscustomobject]@{ title = "$($g.Title)"; broadClaim = $null; guests = $guests; memberCount = @($g.Users).Count }
+            }
+            else { Get-CrLinkMembers $url ([int]$g.Id) "$($g.Title)" }
+            $linkGroups[[int]$g.Id] = $members
+            if (-not @($members.guests).Count) { continue }
+        }
+        elseif ($kind -notin 'AnyoneLink', 'OrganizationLink') { continue }
+        $id = "$($g.Title)".Split('.')[1]
+        if ($id) { [void]$items.Add($id) }
+    }
+
+    $known = @{}
+    foreach ($l in $Libraries) { if ($l.isLibrary) { $known["$($l.id)"] = $true } }
+    $webs = @(@($url) + @($Libraries | ForEach-Object webUrl) | Where-Object { $_ } | Select-Object -Unique)
+    $number = 0
+    foreach ($id in $items) {
+        $number++
+        if ($number % 25 -eq 1) { Set-CrStep "Checking files shared by link: $number of $($items.Count)" }
+        $item = $null
+        foreach ($web in $webs) {
+            try {
+                # GetFileById answers for folders too; FSObjType says which it is.
+                $item = Invoke-CrGet ("$web/_api/web/GetFileById(guid'$id')/ListItemAllFields?`$select=Id,FileRef,FSObjType,HasUniqueRoleAssignments,ParentList/Id,RoleAssignments" +
+                    "&`$expand=ParentList,RoleAssignments/Member,RoleAssignments/RoleDefinitionBindings")
+                if ($item.FileRef) { break }
+                $item = $null
+            }
+            catch { if ((Get-CrStatus $_) -ne 404) { throw } } # in another subsite, or the file is gone and left its link's group behind
+        }
+        if (-not $item -or -not $item.HasUniqueRoleAssignments -or -not $known["$($item.ParentList.Id)"]) { continue }
+        Get-CrGrantFindings -Site $Site -ObjectType $(if ([int]$item.FSObjType -eq 1) { 'Folder' } else { 'File' }) -Path "$($item.FileRef)" `
+            -Assignments @($item.RoleAssignments | ForEach-Object { ConvertTo-CrAssignment $_ }) -Scope Item -Groups $linkGroups -OwnersGroupId $null -SiteGroupId $null -Now $Now
+    }
+}
+
 $script:BlockedReason = 'Archived or locked by an admin. Nobody can open it, Copilot included, until it is brought back; scan it again then.'
 
 function Test-CrSiteBlocked {
@@ -775,6 +839,11 @@ function Invoke-CrSiteScan {
             else { Invoke-CrSiteSettingsScan -Site $Site -StaleDays $StaleDays -Now $now }
             $summary = $settings.Summary
             foreach ($f in $settings.Findings) { $byId[$f.id] = $f }
+
+            # Deep (and any OneDrive) reads every file with its own permissions below, links included.
+            if ($kind -ne 'OneDrive' -and $Level -ne 'Deep') {
+                foreach ($f in @(Invoke-CrLinkScan -Site $Site -Libraries $settings.Libraries -Now $now)) { $byId[$f.id] = $f }
+            }
 
             $walk = $kind -eq 'OneDrive' -or $Level -ne 'Quick'
             if ($walk) {

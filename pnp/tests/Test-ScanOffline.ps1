@@ -50,6 +50,30 @@ $routes = [ordered]@{
     "$a/_api/web/sitegroups/getbyid(3)/users"                   = @{ value = @(@{ Id = 1; LoginName = 'i:0#.f|membership|dana@contoso.com'; Title = 'Dana'; PrincipalType = 1 }) }
     "$a/_api/web/sitegroups/getbyid(7)/users"                   = @{ value = @(@{ Id = 9; LoginName = 'c:0-.f|rolemanager|spo-grid-all-users/x'; Title = 'Everyone except external users'; PrincipalType = 4 }) }
     "$a/_api/web/sitegroups/getbyid(50)/users"                  = @{ value = @(@{ Id = 11; LoginName = $guest; Title = 'Ann'; PrincipalType = 1 }) }
+    # Finance's sharing links, as Quick and Standard find them: f1 and f3 are the file and folder a Deep scan finds; the rest mustn't be reported.
+    "$a/_api/web/sitegroups?"                                   = @{ value = @(
+            @{ Id = 40; LoginName = 'SharingLinks.f1.AnonymousEdit.y'; Title = 'SharingLinks.f1.AnonymousEdit.y'; Users = @() },
+            @{ Id = 41; LoginName = 'SharingLinks.f2.OrganizationView.y'; Title = 'SharingLinks.f2.OrganizationView.y'; Users = @() },
+            @{ Id = 50; LoginName = 'SharingLinks.f3.Flexible.y'; Title = 'SharingLinks.f3.Flexible.y'; Users = @(@{ LoginName = $guest; Title = 'Ann'; PrincipalType = 1 }) },
+            @{ Id = 51; LoginName = 'SharingLinks.f4.Flexible.y'; Title = 'SharingLinks.f4.Flexible.y'; Users = @(@{ LoginName = 'i:0#.f|membership|dana@contoso.com'; Title = 'Dana'; PrincipalType = 1 }) },
+            @{ Id = 42; LoginName = 'SharingLinks.f5.OrganizationView.y'; Title = 'SharingLinks.f5.OrganizationView.y'; Users = @() },
+            @{ Id = 43; LoginName = 'SharingLinks.f6.OrganizationView.y'; Title = 'SharingLinks.f6.OrganizationView.y'; Users = @() }
+        )
+    }
+    "$a/_api/web/GetFileById(guid'f1')"                         = @{ Id = 1; FileRef = '/sites/finance/Shared Documents/a.docx'; FSObjType = 0; HasUniqueRoleAssignments = $true; ParentList = @{ Id = 'L1' }
+        RoleAssignments = @(@{ Member = @{ Id = 40; LoginName = 'SharingLinks.f1.AnonymousEdit.y'; Title = 'SharingLinks.f1.AnonymousEdit.y'; PrincipalType = 8 }; RoleDefinitionBindings = @(@{ Name = 'Edit'; RoleTypeKind = 6 }) })
+    }
+    # f2's file was deleted; f5 is a page, in a library that isn't scanned; f6 went back to its library's permissions.
+    "$a/_api/web/GetFileById(guid'f2')"                         = 404
+    "$a/_api/web/GetFileById(guid'f3')"                         = @{ Id = 3; FileRef = '/sites/finance/Shared Documents/Payroll'; FSObjType = 1; HasUniqueRoleAssignments = $true; ParentList = @{ Id = 'L1' }
+        RoleAssignments = @(@{ Member = @{ Id = 50; LoginName = 'SharingLinks.f3.Flexible.y'; Title = 'SharingLinks.f3.Flexible.y'; PrincipalType = 8 }; RoleDefinitionBindings = @(@{ Name = 'Read'; RoleTypeKind = 2 }) })
+    }
+    "$a/_api/web/GetFileById(guid'f5')"                         = @{ Id = 5; FileRef = '/sites/finance/SitePages/Home.aspx'; FSObjType = 0; HasUniqueRoleAssignments = $true; ParentList = @{ Id = 'L4' }
+        RoleAssignments = @(@{ Member = @{ Id = 42; LoginName = 'SharingLinks.f5.OrganizationView.y'; Title = 'SharingLinks.f5.OrganizationView.y'; PrincipalType = 8 }; RoleDefinitionBindings = @(@{ Name = 'Read'; RoleTypeKind = 2 }) })
+    }
+    "$a/_api/web/GetFileById(guid'f6')"                         = @{ Id = 6; FileRef = '/sites/finance/Shared Documents/b.docx'; FSObjType = 0; HasUniqueRoleAssignments = $false; ParentList = @{ Id = 'L1' }
+        RoleAssignments = @(@{ Member = @{ Id = 9; LoginName = 'c:0(.s|true'; Title = 'Everyone'; PrincipalType = 4 }; RoleDefinitionBindings = @(@{ Name = 'Read'; RoleTypeKind = 2 }) })
+    }
     "$a/_api/web/lists?"                                        = @{ value = @(
             @{ Id = 'L1'; Title = 'Documents'; ItemCount = 4; BaseType = 1; HasUniqueRoleAssignments = $false; IsSiteAssetsLibrary = $false; IsSystemList = $false; RootFolder = @{ ServerRelativeUrl = '/sites/finance/Shared Documents' } },
             @{ Id = 'L2'; Title = 'Site Assets'; ItemCount = 9; BaseType = 1; HasUniqueRoleAssignments = $true; IsSiteAssetsLibrary = $true; IsSystemList = $true; RootFolder = @{ ServerRelativeUrl = '/sites/finance/SiteAssets' } },
@@ -126,6 +150,9 @@ $routes = [ordered]@{
     "$e/_api/web?"                                              = 403
     "$f/_api/web?"                                              = @{ WebTemplate = 'APPCATALOG' }
     'v1.0/sites/contoso.sharepoint.com,e,5?'                    = 423
+
+    # Every other site has no sharing links. Last, so a site with its own answer above uses that.
+    '/_api/web/sitegroups?'                                     = @{ value = @() }
 }
 
 $script:calls = [System.Collections.Generic.List[string]]::new()
@@ -157,6 +184,14 @@ $problems = [System.Collections.Generic.List[string]]::new()
 function Check([string] $what, [bool] $ok) { if (-not $ok) { $problems.Add($what) } }
 
 try {
+    # Usage statistics stay off: PnP reads these when it loads, so they come before anything that loads it.
+    $startText = Get-Content (Join-Path $PSScriptRoot '..\Start.ps1') -Raw
+    $loads = $startText.IndexOf('Import-Module (Join-Path $PSScriptRoot')
+    foreach ($name in 'PNPPOWERSHELL_DISABLETELEMETRY', 'PNP_DISABLETELEMETRY') {
+        $set = $startText.IndexOf("`$env:$name = 'true'")
+        Check "$name is set before PnP can load" ($set -ge 0 -and $set -lt $loads)
+    }
+
     # The module's files share one namespace: a function defined twice silently replaces the first.
     $defs = Get-ChildItem (Join-Path $PSScriptRoot '..\CopilotReadiness\*.ps1') | ForEach-Object {
         [regex]::Matches((Get-Content $_.FullName -Raw), '(?m)^function ([\w-]+)') | ForEach-Object { $_.Groups[1].Value }
@@ -470,7 +505,27 @@ try {
     $ownStd = @(Import-Csv (Join-Path $folderStd 'unique-permissions.csv'))
     Check "Standard lists them without who has access (got $($ownStd.Count))" ($ownStd.Count -eq 3 -and -not ($ownStd | Where-Object 'Who has access' -NE 'Run a Deep scan to see') -and
         -not ($script:calls | Where-Object { $_ -like '*/items(*)/RoleAssignments*' }))
-    Remove-Item $folderStd -Recurse -Force
+    # Quick and Standard find files shared by link without opening every file, and only the links that still work.
+    $folderQuick = New-CrScan -ResultsRoot $work -Level Quick -Sites @($sites | Where-Object url -EQ $a) -Tenant 'contoso.onmicrosoft.com'
+    $script:calls.Clear()
+    Invoke-CrScan -Folder $folderQuick 3>$null 6>$null
+    $quickCalls = @($script:calls)
+    $byLink = { param($from) @(Read-CrJson (Join-Path $from 'findings.json') | Where-Object siteUrl -EQ $a | ForEach-Object { $finding = $_; $finding.places | Where-Object objectType -In 'File', 'Folder' | ForEach-Object { "$($finding.rule) $($finding.severity) $($_.objectType) $($_.path) $($_.permission)" } } | Sort-Object) -join ' / ' }
+    $deepLinks = & $byLink $folder
+    foreach ($try in @{ Level = 'Quick'; Folder = $folderQuick }, @{ Level = 'Standard'; Folder = $folderStd }) {
+        $got = & $byLink $try.Folder
+        Check "$($try.Level) finds the files shared by link that Deep finds, and no others (got $got; Deep $deepLinks)" ($got -and $got -eq $deepLinks)
+    }
+    Check 'Quick opens no library, and no file whose link has only people from the organization on it' (-not ($quickCalls | Where-Object { $_ -like "*/items?*" -or $_ -like "*guid'f4'*" }))
+    # A site with too many links to send their members at once: they're asked for link by link.
+    & $module { $script:FakeOnCall = $args[0] } { param($url) if ($url -like '*expand=Users*') { $ex = [System.Net.Http.HttpRequestException]::new('HTTP 500: pretend'); $ex.Data['Status'] = 500; throw $ex } }
+    $slow = & $module { param($site) $l = @(Get-CrLists $site.url); @(Invoke-CrLinkScan -Site $site -Libraries $l -Now ([DateTimeOffset]::UtcNow)) | ForEach-Object rule } ($sites | Where-Object url -EQ $a)
+    & $module { $script:FakeOnCall = $null }
+    Check "links are still found when their members can't all be sent at once (got $($slow -join ','))" ((@($slow) -join ',') -eq 'AnyoneLink,GuestAccess')
+    $notChecked = { param($from) [regex]::Match((Get-Content (Join-Path $from 'report.html') -Raw), "<div class='muted' id='not-checked'>(.*?)</div>").Groups[1].Value }
+    Check 'the report says what Quick and Standard didn''t check, and Deep has nothing to say' (
+        (& $notChecked $folderQuick) -like '*no sensitivity label*shared directly*' -and (& $notChecked $folderStd) -like '*shared directly*' -and (& $notChecked $folderStd) -notlike '*sensitivity label*' -and -not (& $notChecked $folder))
+    Remove-Item $folderQuick, $folderStd -Recurse -Force
 
     # The progress window (or a virus checker) holding the file open must not stop the scan from replacing it.
     $busy = Join-Path $work 'busy.json'

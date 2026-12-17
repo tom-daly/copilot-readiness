@@ -6,6 +6,8 @@ Copilot shows people anything they already have access to. If a salary spreadshe
 
 There's nothing to build. You download it, double-click it, and it shows you each step on screen.
 
+[![Watch the video: how Copilot Readiness works and what it checks for, 2 minutes 34 seconds](docs/video/copilot-readiness-cover.jpg)](https://thomasdaly.net/projects/copilot-readiness/#video)
+
 ![The report: scores out of 100, and the issues found in each area](docs/pictures/07-report.png)
 
 ## What it finds
